@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Échelle d'intimité | Lidy Williams Coaching</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Open+Sans:wght@400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --gold:#D4AF37; --gold-light:rgba(212,175,55,0.15); --gold-dark:#B8962E;
+            --red:#E21D1B; --red-dark:#8B0000; --red-light:#C41E3A;
+            --black:#1a1a1a; --white:#ffffff; --cream:#FFF8E7; --light-gray:#f8f8f8;
+            --bg:var(--light-gray); --card-bg:var(--white); --card-border:#eee;
+            --text:var(--black); --text-muted:#888; --input-border:#e0e0e0;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Open Sans',sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background 0.4s,color 0.4s; }
+
+        /* DARK MODE */
+        body.dark-mode { --bg:#121212; --card-bg:#1e1e1e; --card-border:#333; --text:#e0e0e0; --text-muted:#999; --input-border:#444; --cream:#2a1f1f; --light-gray:#1a1a1a; }
+        body.dark-mode .header { background:#0a0a0a; }
+        body.dark-mode .exercise-header { background:linear-gradient(135deg,#8B6914 0%,#6b4f10 100%); color:#f0e0b0; }
+        body.dark-mode textarea { background:#2a2a2a; color:#e0e0e0; border-color:var(--input-border); }
+        body.dark-mode .checkbox-item { background:#2a2a2a; color:#e0e0e0; }
+        body.dark-mode .scale-visual { background:linear-gradient(to right,#1a2030,#1a2a1a,#2a2010,#2a1a20,#201a2a); }
+        body.dark-mode .scale-card { background:#2a2a2a; color:#e0e0e0; box-shadow:0 2px 10px rgba(0,0,0,0.3); }
+        body.dark-mode .scale-card .desc { color:#aaa; }
+        body.dark-mode .highlight-box { background:linear-gradient(135deg,#2a1f1f 0%,#1e1e1e 100%); }
+        body.dark-mode .footer { background:linear-gradient(135deg,#3a0a0a 0%,#5a1010 50%,#3a0a0a 100%); }
+        body.dark-mode .modal-content { background:#1e1e1e; color:#e0e0e0; }
+        body.dark-mode .chart-container { background:#1e1e1e; }
+        body.dark-mode .suggestion-chip { background:#333; color:#e0e0e0; border-color:#555; }
+        body.dark-mode .suggestion-chip:hover { background:#444; }
+        body.dark-mode .suggestion-chip.added { background:#2a3a2a; }
+        body.dark-mode .thermometer-bg { background:#333; }
+        body.dark-mode .ritual-box { background:#2a2510; border-color:#8B6914; }
+        body.dark-mode .progress-track { background:#333; }
+
+        .header {
+            background:var(--black); color:var(--white); padding:12px 20px;
+            display:flex; justify-content:space-between; align-items:center; gap:10px;
+            position:fixed; top:0; left:0; right:0; z-index:1000;
+            box-shadow:0 2px 20px rgba(0,0,0,0.3); flex-wrap:wrap;
+        }
+        .logo { flex-shrink:0; }
+        .header-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .header-btn {
+            background:transparent; color:var(--white); border:1px solid rgba(255,255,255,0.3);
+            padding:6px 14px; border-radius:20px; cursor:pointer; font-size:0.85rem;
+            font-family:inherit; transition:all 0.3s; white-space:nowrap;
+        }
+        .header-btn:hover { background:rgba(255,255,255,0.1); }
+        .header-btn.gold { background:var(--gold); color:var(--black); border-color:var(--gold); font-weight:600; }
+        .header-btn.gold:hover { background:var(--white); }
+
+        main { margin-top:70px; }
+        .section-inner { max-width:900px; margin:0 auto; padding:40px 30px; }
+
+        .tool-hero {
+            background:linear-gradient(135deg,#8B0000 0%,var(--red) 40%,#C41E3A 100%);
+            color:var(--white); padding:50px 40px; text-align:center; position:relative; overflow:hidden;
+        }
+        .tool-hero::before { content:""; position:absolute; top:-50%; right:-20%; width:400px; height:400px; background:radial-gradient(circle,rgba(212,175,55,0.15) 0%,transparent 70%); border-radius:50%; }
+        .tool-hero::after { content:""; position:absolute; bottom:0; left:0; right:0; height:5px; background:linear-gradient(90deg,var(--gold) 0%,var(--red) 50%,var(--gold) 100%); }
+        .tool-hero h1 { font-family:'Playfair Display',serif; font-size:2.2rem; color:var(--white); margin-bottom:12px; position:relative; z-index:1; }
+        .tool-hero .subtitle { font-family:'Great Vibes',cursive; font-size:1.5rem; color:var(--gold); position:relative; z-index:1; }
+        .tool-hero p.description { max-width:700px; margin:15px auto 0; opacity:0.95; font-size:1.05rem; position:relative; z-index:1; }
+
+        /* PARTNER TOGGLE */
+        .partner-toggle { display:flex; background:var(--card-bg); border:2px solid var(--gold); border-radius:25px; overflow:hidden; margin-bottom:20px; width:fit-content; }
+        .partner-btn { padding:10px 22px; border:none; background:transparent; color:var(--text); font-weight:600; cursor:pointer; font-family:inherit; font-size:0.9rem; transition:all 0.3s; }
+        .partner-btn.active { background:var(--gold); color:var(--black); }
+        .partner-btn:hover:not(.active) { background:var(--gold-light); }
+
+        .exercise-box { background:var(--card-bg); border-radius:16px; margin:25px 0; overflow:hidden; box-shadow:0 5px 25px rgba(0,0,0,0.08); border:1px solid var(--card-border); }
+        .exercise-header { background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%); color:var(--black); padding:18px 22px; display:flex; align-items:center; gap:12px; }
+        .exercise-icon { font-size:1.8rem; }
+        .exercise-header h4 { font-family:'Playfair Display',serif; font-size:1.2rem; flex:1; margin:0; }
+        .exercise-content { padding:25px; }
+
+        /* PROGRESS BAR */
+        .progress-container { margin-bottom:20px; }
+        .progress-label { display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px; color:var(--text-muted); }
+        .progress-track { height:10px; background:#e0e0e0; border-radius:5px; overflow:hidden; }
+        .progress-fill { height:100%; border-radius:5px; transition:width 0.6s ease; background:linear-gradient(90deg,var(--gold),var(--red)); }
+
+        /* SCALE VISUAL */
+        .scale-visual { background:linear-gradient(to right,#e3f2fd,#e8f5e9,#fff3e0,#fce4ec,#f3e5f5); padding:25px; border-radius:12px; margin-bottom:20px; }
+        .scale-items { display:flex; justify-content:space-between; align-items:stretch; flex-wrap:wrap; gap:10px; }
+        .scale-card {
+            text-align:center; flex:1; min-width:90px; background:white; padding:14px 10px;
+            border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.1); transition:all 0.4s; cursor:pointer;
+            border:3px solid transparent; position:relative;
+        }
+        .scale-card:hover { transform:translateY(-4px); box-shadow:0 6px 20px rgba(0,0,0,0.15); }
+        .scale-card.selected { border-color:var(--gold); transform:translateY(-6px) scale(1.05); box-shadow:0 8px 25px rgba(212,175,55,0.4); }
+        .scale-card.filled { opacity:1; }
+        .scale-card.dimmed { opacity:0.5; transform:scale(0.95); }
+        .scale-card .icon { font-size:2.2rem; transition:transform 0.3s; }
+        .scale-card.selected .icon { transform:scale(1.2); }
+        .scale-card .label { font-weight:700; color:var(--text); margin:8px 0; font-size:0.9rem; }
+        .scale-card .desc { font-size:0.75rem; color:#666; }
+
+        /* THERMOMETER */
+        .thermometer-wrapper { display:flex; align-items:center; gap:25px; margin:20px 0; justify-content:center; }
+        .thermometer-outer { position:relative; width:60px; height:220px; }
+        .thermometer-bg { width:30px; height:200px; background:#e8e8e8; border-radius:15px; position:absolute; left:15px; top:0; overflow:hidden; }
+        .thermometer-fill { position:absolute; bottom:0; left:0; right:0; border-radius:0 0 15px 15px; transition:height 0.6s ease, background 0.6s ease; }
+        .thermometer-bulb {
+            width:56px; height:56px; border-radius:50%; position:absolute; bottom:-8px; left:2px;
+            transition:background 0.6s ease; display:flex; align-items:center; justify-content:center;
+            font-size:1.5rem; color:white; font-weight:700; box-shadow:0 3px 12px rgba(0,0,0,0.2);
+        }
+        .thermometer-ticks { position:absolute; left:50px; top:0; height:200px; display:flex; flex-direction:column-reverse; justify-content:space-between; }
+        .thermometer-tick { font-size:0.75rem; color:var(--text-muted); white-space:nowrap; display:flex; align-items:center; gap:4px; }
+        .thermometer-label { text-align:center; margin-top:8px; font-weight:600; color:var(--gold); font-size:1.1rem; }
+        .thermo-legend { display:flex; flex-direction:column; gap:6px; }
+        .thermo-legend-item { display:flex; align-items:center; gap:8px; font-size:0.85rem; color:var(--text-muted); }
+        .thermo-legend-dot { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+
+        /* SUGGESTIONS */
+        .suggestions-container { margin-top:10px; }
+        .suggestions-toggle { background:none; border:none; color:var(--gold); cursor:pointer; font-size:0.85rem; font-weight:600; font-family:inherit; padding:4px 0; }
+        .suggestions-toggle:hover { text-decoration:underline; }
+        .suggestions-list { display:none; flex-wrap:wrap; gap:8px; margin-top:8px; }
+        .suggestions-list.show { display:flex; }
+        .suggestion-chip {
+            padding:6px 14px; border:1px solid var(--gold); border-radius:20px; font-size:0.82rem;
+            cursor:pointer; transition:all 0.3s; background:var(--card-bg); color:var(--text);
+            font-family:inherit;
+        }
+        .suggestion-chip:hover { background:var(--gold-light); }
+        .suggestion-chip.added { background:var(--gold); color:var(--black); font-weight:600; }
+
+        .form-group { margin-bottom:22px; }
+        .form-group label { display:block; font-weight:600; margin-bottom:8px; color:var(--text); font-size:0.95rem; }
+        textarea {
+            width:100%; padding:12px; border:2px solid var(--input-border); border-radius:10px;
+            font-family:inherit; font-size:1rem; transition:all 0.3s; resize:vertical; min-height:90px;
+            background:var(--card-bg); color:var(--text);
+        }
+        textarea:focus { border-color:var(--gold); outline:none; box-shadow:0 0 0 4px var(--gold-light); }
+
+        .checkbox-group { display:flex; flex-direction:column; gap:10px; }
+        .checkbox-item { display:flex; align-items:center; gap:10px; cursor:pointer; padding:10px 14px; background:var(--light-gray); border-radius:8px; transition:all 0.3s; font-size:0.95rem; }
+        .checkbox-item:hover { background:var(--gold-light); }
+        .checkbox-item input { display:none; }
+        .checkmark { width:22px; height:22px; border:2px solid #ccc; border-radius:5px; display:flex; align-items:center; justify-content:center; transition:all 0.3s; flex-shrink:0; }
+        .checkbox-item input:checked + .checkmark { background:var(--gold); border-color:var(--gold); }
+        .checkbox-item input:checked + .checkmark::after { content:"\2713"; color:white; font-weight:bold; font-size:0.75rem; }
+
+        /* RITUAL BOX */
+        .ritual-box { background:linear-gradient(135deg,var(--cream) 0%,#fff 100%); border:2px solid var(--gold); padding:22px; border-radius:12px; margin:20px 0; }
+        .ritual-box h5 { font-family:'Playfair Display',serif; font-size:1.1rem; margin-bottom:12px; color:var(--gold-dark); }
+
+        .highlight-box { background:linear-gradient(135deg,var(--cream) 0%,var(--card-bg) 100%); border:2px solid var(--gold); padding:22px; border-radius:12px; margin:20px 0; }
+        .highlight-box p { margin:0; font-style:italic; color:var(--text-muted); }
+
+        .chart-container { background:var(--card-bg); border-radius:12px; padding:18px; margin:20px 0; }
+
+        .btn-action { width:100%; padding:13px; border:none; border-radius:10px; font-weight:600; font-size:0.95rem; cursor:pointer; transition:all 0.3s; font-family:inherit; margin-bottom:10px; }
+        .btn-gold { background:var(--gold); color:var(--black); }
+        .btn-gold:hover { background:var(--gold-dark); color:white; }
+        .btn-red { background:var(--red); color:white; }
+        .btn-red:hover { background:var(--red-dark); }
+        .action-buttons { display:flex; gap:10px; flex-wrap:wrap; margin-top:15px; }
+        .action-buttons .btn-action { flex:1; min-width:180px; }
+
+        .footer { background:linear-gradient(135deg,#8B0000 0%,var(--red) 50%,#C41E3A 100%); color:white; text-align:center; padding:25px; margin-top:40px; }
+        .footer a { color:var(--gold); text-decoration:none; }
+        .footer-logo { font-family:'Great Vibes',cursive; font-size:1.8rem; color:var(--gold); margin-bottom:6px; }
+
+        .save-status { position:fixed; bottom:25px; right:25px; background:var(--gold); color:var(--black); padding:12px 22px; border-radius:25px; font-weight:600; opacity:0; transform:translateY(20px); transition:all 0.3s; z-index:1001; box-shadow:0 5px 20px rgba(212,175,55,0.4); }
+        .save-status.show { opacity:1; transform:translateY(0); }
+
+        /* MODAL */
+        .modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:2000; align-items:center; justify-content:center; }
+        .modal-overlay.show { display:flex; }
+        .modal-content { background:var(--card-bg); border-radius:16px; padding:35px; max-width:450px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+        .modal-content h3 { font-family:'Playfair Display',serif; margin-bottom:15px; font-size:1.3rem; }
+        .modal-content p { margin-bottom:20px; color:var(--text-muted); }
+        .modal-buttons { display:flex; gap:10px; justify-content:center; }
+        .modal-buttons button { padding:10px 25px; border-radius:8px; font-weight:600; cursor:pointer; font-family:inherit; border:none; font-size:0.95rem; }
+
+        /* WEEK NAV */
+        .week-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+        .week-nav-btn { padding:8px 16px; border:2px solid var(--gold); border-radius:20px; background:var(--card-bg); color:var(--text); font-weight:600; cursor:pointer; font-family:inherit; font-size:0.85rem; transition:all 0.3s; position:relative; }
+        .week-nav-btn:hover { background:var(--gold-light); }
+        .week-nav-btn.active { background:var(--gold); color:var(--black); }
+        .week-nav-btn .badge { position:absolute; top:-5px; right:-5px; width:18px; height:18px; border-radius:50%; background:#4CAF50; color:white; font-size:0.6rem; display:flex; align-items:center; justify-content:center; }
+
+        @media (max-width:768px) {
+            .header { padding:10px 12px; }
+            .header-btn { padding:5px 10px; font-size:0.8rem; }
+            .tool-hero { padding:35px 18px; }
+            .tool-hero h1 { font-size:1.5rem; }
+            .section-inner { padding:20px 12px; }
+            .exercise-content { padding:18px 12px; }
+            .scale-card { min-width:75px; padding:10px 6px; }
+            .scale-card .icon { font-size:1.8rem; }
+            .scale-card .label { font-size:0.8rem; }
+            textarea { font-size:16px !important; }
+            .thermometer-wrapper { flex-direction:column; align-items:center; }
+            .action-buttons { flex-direction:column; }
+            .action-buttons .btn-action { min-width:auto; }
+        }
+        @media (max-width:480px) {
+            .tool-hero h1 { font-size:1.3rem; }
+            .scale-items { flex-direction:column; }
+            .scale-card { min-width:unset; }
+            .scale-card.selected { transform:scale(1.02); }
+            .scale-card.dimmed { transform:scale(0.98); }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo"><img src="data:image/png;base64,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" alt="Lidy Williams Coaching" style="height:36px;display:block;"></div>
+    <div class="header-right">
+        <button class="header-btn" onclick="toggleDarkMode()" id="darkModeBtn">🌙</button>
+        <button class="header-btn gold" onclick="saveAllData()">💾 Sauvegarder</button>
+    </div>
+</header>
+
+<div id="saveStatus" class="save-status">✓ Sauvegardé !</div>
+
+<main>
+<div class="tool-hero">
+    <h1>📊 Échelle d'intimité</h1>
+    <div class="subtitle">De la connexion au désir</div>
+    <p class="description">Cette échelle vous aide à élargir votre définition de l'intimité et à nourrir chaque niveau de connexion. Chaque partenaire évalue indépendamment.</p>
+</div>
+
+<div class="section-inner">
+
+    <!-- PARTNER TOGGLE -->
+    <div class="partner-toggle">
+        <button class="partner-btn active" id="partnerABtn" onclick="switchPartner('A')">❤️ Partenaire A</button>
+        <button class="partner-btn" id="partnerBBtn" onclick="switchPartner('B')">💙 Partenaire B</button>
+    </div>
+
+    <!-- WEEK NAV -->
+    <div class="week-nav" id="weekNav"></div>
+
+    <!-- PROGRESS -->
+    <div class="progress-container">
+        <div class="progress-label"><span>Plan d'intimité</span><span id="progressPct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+    </div>
+
+    <!-- ÉCHELLE VISUELLE -->
+    <div class="exercise-box">
+        <div class="exercise-header">
+            <div class="exercise-icon">📊</div>
+            <h4>Où en êtes-vous ?</h4>
+        </div>
+        <div class="exercise-content">
+            <p style="margin-bottom:16px; color:var(--text-muted); font-size:0.95rem; line-height:1.6;">
+                👆 <strong>Cliquez sur le niveau qui correspond le mieux à votre intimité actuelle.</strong>
+                L'échelle va du simple regard complice (niveau 1) jusqu'à la sexualité (niveau 5). Chaque partenaire répond séparément — utilisez le sélecteur A / B ci-dessus.
+            </p>
+            <div class="scale-visual">
+                <div class="scale-items" id="scaleCards"></div>
+            </div>
+
+            <!-- THERMOMETER -->
+            <div class="thermometer-wrapper">
+                <div class="thermometer-outer">
+                    <div class="thermometer-bg">
+                        <div class="thermometer-fill" id="thermoFill"></div>
+                    </div>
+                    <div class="thermometer-bulb" id="thermoBulb">?</div>
+                    <div class="thermometer-ticks">
+                        <div class="thermometer-tick">🔥 5</div>
+                        <div class="thermometer-tick">💆 4</div>
+                        <div class="thermometer-tick">🤝 3</div>
+                        <div class="thermometer-tick">💬 2</div>
+                        <div class="thermometer-tick">👁️ 1</div>
+                    </div>
+                </div>
+                <div class="thermo-legend">
+                    <div class="thermo-legend-item"><div class="thermo-legend-dot" style="background:#E91E63;"></div>❤️ Partenaire A : <strong id="thermoLabelA">?</strong></div>
+                    <div class="thermo-legend-item"><div class="thermo-legend-dot" style="background:#2196F3;"></div>💙 Partenaire B : <strong id="thermoLabelB">?</strong></div>
+                    <div class="thermo-legend-item" id="thermoGap" style="display:none;margin-top:6px;font-weight:600;color:var(--red);"></div>
+                </div>
+            </div>
+
+            <!-- NIVEAUX À NOURRIR -->
+            <div class="form-group">
+                <label>Quel(s) niveau(x) aimerions-nous nourrir davantage ?</label>
+                <div class="checkbox-group" id="nourrirChecks"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS PAR NIVEAU -->
+    <div class="exercise-box">
+        <div class="exercise-header">
+            <div class="exercise-icon">📝</div>
+            <h4>Actions concrètes par niveau</h4>
+        </div>
+        <div class="exercise-content">
+            <p style="margin-bottom:18px; color:var(--text-muted); font-size:0.95rem; line-height:1.6;">
+                ✍️ <strong>Pour chaque niveau, notez une ou deux actions concrètes</strong> que vous aimeriez pratiquer cette semaine. Pas besoin de tout remplir — concentrez-vous sur les niveaux que vous voulez nourrir. Cliquez sur <em>« 💡 Voir des suggestions »</em> si vous manquez d'inspiration !
+            </p>
+            <div id="actionsContainer"></div>
+        </div>
+    </div>
+
+    <!-- RITUAL -->
+    <div class="ritual-box">
+        <h5>🎯 Notre rituel de la semaine</h5>
+        <div class="form-group" style="margin-bottom:12px;">
+            <label style="font-size:0.9rem;">Choisissez UN engagement prioritaire pour cette semaine :</label>
+            <textarea data-save="ritual" data-shared="true" placeholder="Ex: Se regarder dans les yeux 30 secondes chaque matin..." style="min-height:70px;"></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label style="font-size:0.9rem;">Retour sur le rituel de la semaine passée :</label>
+            <textarea data-save="ritual_retour" data-shared="true" placeholder="Comment ça s'est passé ? Qu'est-ce qu'on a ressenti ?" style="min-height:70px;"></textarea>
+        </div>
+    </div>
+
+    <!-- CHART: EVOLUTION -->
+    <div class="chart-container">
+        <canvas id="evolutionChart" height="220"></canvas>
+    </div>
+
+    <!-- RAPPEL -->
+    <div class="highlight-box">
+        <p style="text-align:center;"><strong>💡 Rappel :</strong> Les niveaux 1 à 4 nourrissent le niveau 5. Plus vous investissez dans la connexion quotidienne, plus le désir circule naturellement.</p>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-buttons">
+        <button class="btn-action btn-gold" onclick="exportPDF()">📄 Exporter en PDF</button>
+        <button class="btn-action btn-red" onclick="showResetModal()">🗑️ Réinitialiser</button>
+    </div>
+</div>
+</main>
+
+<div class="footer">
+    <div class="footer-logo">Lidy Williams Coaching</div>
+    <p>© 2025 Lidy Williams Coaching — Tous droits réservés</p>
+    <p style="margin-top:6px;"><a href="https://www.lidywilliams-coaching.com" target="_blank">www.lidywilliams-coaching.com</a></p>
+</div>
+
+<!-- MODAL RESET -->
+<div class="modal-overlay" id="resetModal">
+    <div class="modal-content">
+        <h3>🗑️ Réinitialiser les données ?</h3>
+        <p>Cette action effacera toutes vos réponses pour la semaine en cours.</p>
+        <div class="modal-buttons">
+            <button style="background:#eee;color:#333;" onclick="closeResetModal()">Annuler</button>
+            <button style="background:var(--red);color:white;" onclick="confirmReset()">Réinitialiser</button>
+        </div>
+    </div>
+</div>
+<script>
+/* ============================== DATA ============================== */
+var STORE_KEY = "lidy_echelle_v2";
+var evoChart = null;
+
+var LEVELS = [
+    {id:1, icon:"\uD83D\uDC41\uFE0F", name:"Regard", desc:"Se regarder avec tendresse, sourires complices", color:"#42A5F5"},
+    {id:2, icon:"\uD83D\uDCAC", name:"Parole", desc:"Mots doux, compliments, d\u00e9clarations", color:"#66BB6A"},
+    {id:3, icon:"\uD83E\uDD1D", name:"Toucher doux", desc:"Main, c\u00e2lins, bisous tendres", color:"#FFA726"},
+    {id:4, icon:"\uD83D\uDC86", name:"Sensuel", desc:"Caresses, massages, effleurements", color:"#EC407A"},
+    {id:5, icon:"\uD83D\uDD25", name:"Sexualit\u00e9", desc:"Intimit\u00e9 physique compl\u00e8te", color:"#AB47BC"}
+];
+
+var SUGGESTIONS = {
+    1: ["Se regarder dans les yeux 30 sec. chaque matin","Sourire intentionnel en rentrant","Clins d\u2019\u0153il complices dans la journ\u00e9e","Regarder l\u2019autre dormir avec tendresse","Se regarder pendant un repas sans t\u00e9l\u00e9phone"],
+    2: ["S\u2019envoyer un compliment par jour","Se dire je t\u2019aime au coucher","Laisser un petit mot sur l\u2019oreiller","Exprimer une gratitude sp\u00e9cifique","Murmurer un mot doux \u00e0 l\u2019oreille"],
+    3: ["Se tenir la main en marchant","C\u00e2lin de 20 secondes le matin","Bisou de 6 secondes au retour","Bras autour de l\u2019\u00e9paule sur le canap\u00e9","S\u2019endormir en cuill\u00e8re"],
+    4: ["Massage des pieds le soir","Caresses dans le dos avant de dormir","Bain ou douche ensemble","Massage aux huiles un soir","Effleurements l\u00e9gers en regardant un film"],
+    5: ["Planifier un moment intime sans interruption","Explorer un nouveau fantasme ensemble","Cr\u00e9er une ambiance avec bougies et musique","Essayer un nouveau lieu ou moment","Se raconter un d\u00e9sir ou une envie"]
+};
+
+var THERMO_COLORS = ["#42A5F5","#66BB6A","#FFA726","#EC407A","#AB47BC"];
+
+/* ============================== STORE ============================== */
+function getStore() {
+    var s = localStorage.getItem(STORE_KEY);
+    if (s) return JSON.parse(s);
+    return { meta:{partner:"A",darkMode:false,currentWeek:1}, weeks:{} };
+}
+function saveStore(store) { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+
+function getWeekKey(n) { return "w" + n; }
+function getWeekData(store, n) {
+    var k = getWeekKey(n);
+    if (!store.weeks[k]) store.weeks[k] = {};
+    return store.weeks[k];
+}
+
+/* ============================== MIGRATION ============================== */
+function migrateV1() {
+    var old = localStorage.getItem("lidy_echelle_intimite_v1");
+    if (!old) return;
+    var d = JSON.parse(old);
+    var store = getStore();
+    var wd = getWeekData(store, 1);
+    Object.keys(d).forEach(function(key) {
+        var nk = key.replace("echelle_","");
+        wd["A_" + nk] = d[key];
+    });
+    saveStore(store);
+    localStorage.removeItem("lidy_echelle_intimite_v1");
+}
+
+/* ============================== RENDER ============================== */
+function renderScaleCards() {
+    var html = "";
+    LEVELS.forEach(function(lv) {
+        html += '<div class="scale-card" id="scaleCard' + lv.id + '" onclick="selectLevel(' + lv.id + ')">';
+        html += '<div class="icon">' + lv.icon + '</div>';
+        html += '<div class="label">' + lv.id + '. ' + lv.name + '</div>';
+        html += '<div class="desc">' + lv.desc + '</div>';
+        html += '</div>';
+    });
+    document.getElementById("scaleCards").innerHTML = html;
+}
+
+function renderNourrirChecks() {
+    var html = "";
+    LEVELS.forEach(function(lv) {
+        html += '<label class="checkbox-item"><input type="checkbox" data-save="nourrir_' + lv.id + '"><span class="checkmark"></span><span>' + lv.icon + ' Niveau ' + lv.id + ' \u2014 Plus de ' + lv.name.toLowerCase() + '</span></label>';
+    });
+    document.getElementById("nourrirChecks").innerHTML = html;
+}
+
+function renderActionsContainer() {
+    var html = "";
+    LEVELS.forEach(function(lv) {
+        html += '<div class="form-group">';
+        html += '<label>' + lv.icon + ' Niveau ' + lv.id + ' \u2014 Ce qu\u2019on peut faire cette semaine</label>';
+        html += '<textarea data-save="action_' + lv.id + '" placeholder="Ex: ' + SUGGESTIONS[lv.id][0] + '..."></textarea>';
+        html += '<div class="suggestions-container">';
+        html += '<button class="suggestions-toggle" onclick="toggleSuggestions(' + lv.id + ')">💡 Voir des suggestions</button>';
+        html += '<div class="suggestions-list" id="sugList' + lv.id + '">';
+        SUGGESTIONS[lv.id].forEach(function(sug, idx) {
+            html += '<span class="suggestion-chip" onclick="addSuggestion(' + lv.id + ',' + idx + ',this)">' + sug + '</span>';
+        });
+        html += '</div></div></div>';
+    });
+    document.getElementById("actionsContainer").innerHTML = html;
+}
+
+function renderWeekNav() {
+    var store = getStore();
+    var maxWeek = Object.keys(store.weeks).length || 1;
+    if (maxWeek < 1) maxWeek = 1;
+    var html = "";
+    for (var i = 1; i <= Math.max(maxWeek, store.meta.currentWeek); i++) {
+        var isActive = i === store.meta.currentWeek;
+        html += '<button class="week-nav-btn' + (isActive ? " active" : "") + '" onclick="switchWeek(' + i + ')">Sem. ' + i + '</button>';
+    }
+    html += '<button class="week-nav-btn" onclick="addWeek()" style="border-style:dashed;">+ Nouvelle semaine</button>';
+    document.getElementById("weekNav").innerHTML = html;
+}
+
+/* ============================== CARD SELECTION ============================== */
+function selectLevel(n) {
+    var store = getStore();
+    var wd = getWeekData(store, store.meta.currentWeek);
+    wd[store.meta.partner + "_actuel"] = n;
+    saveStore(store);
+    updateCardHighlights(n);
+    updateThermometer();
+    saveAllData();
+}
+
+function updateCardHighlights(selected) {
+    LEVELS.forEach(function(lv) {
+        var card = document.getElementById("scaleCard" + lv.id);
+        card.classList.remove("selected","filled","dimmed");
+        if (lv.id === selected) card.classList.add("selected");
+        else if (lv.id < selected) card.classList.add("filled");
+        else card.classList.add("dimmed");
+    });
+}
+
+/* ============================== THERMOMETER ============================== */
+function updateThermometer() {
+    var store = getStore();
+    var wd = getWeekData(store, store.meta.currentWeek);
+    var valA = parseInt(wd["A_actuel"]) || 0;
+    var valB = parseInt(wd["B_actuel"]) || 0;
+    var current = store.meta.partner === "A" ? valA : valB;
+
+    // Fill
+    var pct = current > 0 ? ((current - 1) / 4) * 100 : 0;
+    var fillEl = document.getElementById("thermoFill");
+    var bulbEl = document.getElementById("thermoBulb");
+    var col = current > 0 ? THERMO_COLORS[current - 1] : "#ccc";
+    fillEl.style.height = pct + "%";
+    fillEl.style.background = col;
+    bulbEl.style.background = col;
+    bulbEl.textContent = current > 0 ? current : "?";
+
+    // Labels
+    var labelNames = ["","Regard","Parole","Toucher","Sensuel","Sexualit\u00e9"];
+    document.getElementById("thermoLabelA").textContent = valA > 0 ? (valA + " - " + labelNames[valA]) : "?";
+    document.getElementById("thermoLabelB").textContent = valB > 0 ? (valB + " - " + labelNames[valB]) : "?";
+
+    // Gap indicator
+    var gapEl = document.getElementById("thermoGap");
+    if (valA > 0 && valB > 0 && valA !== valB) {
+        var diff = Math.abs(valA - valB);
+        gapEl.style.display = "block";
+        gapEl.textContent = "\u26A0\uFE0F \u00C9cart de " + diff + " niveau" + (diff > 1 ? "x" : "") + " \u2014 \u00E0 discuter ensemble";
+        gapEl.style.color = diff >= 2 ? "var(--red)" : "var(--gold-dark)";
+    } else {
+        gapEl.style.display = "none";
+    }
+}
+
+/* ============================== SUGGESTIONS ============================== */
+function toggleSuggestions(lvl) {
+    var list = document.getElementById("sugList" + lvl);
+    list.classList.toggle("show");
+}
+
+function addSuggestion(lvl, idx, chipEl) {
+    var textarea = document.querySelector('[data-save="action_' + lvl + '"]');
+    if (!textarea) return;
+    var sug = SUGGESTIONS[lvl][idx];
+    if (textarea.value.indexOf(sug) !== -1) return; // already added
+    if (textarea.value.trim()) textarea.value += "\n";
+    textarea.value += sug;
+    chipEl.classList.add("added");
+    // trigger save
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(function(){ saveAllData(); }, 500);
+}
+
+/* ============================== DATA SAVE/LOAD ============================== */
+function saveAllData() {
+    var store = getStore();
+    var p = store.meta.partner;
+    var wd = getWeekData(store, store.meta.currentWeek);
+
+    document.querySelectorAll("[data-save]").forEach(function(el) {
+        var key = el.getAttribute("data-save");
+        var isShared = el.hasAttribute("data-shared");
+        var sk = isShared ? key : (p + "_" + key);
+        if (el.type === "checkbox") wd[sk] = el.checked;
+        else wd[sk] = el.value;
+    });
+    saveStore(store);
+    updateProgress();
+    updateWeekBadges();
+    showSaveNotice();
+}
+
+function loadFormData() {
+    var store = getStore();
+    var p = store.meta.partner;
+    var wd = getWeekData(store, store.meta.currentWeek);
+
+    document.querySelectorAll("[data-save]").forEach(function(el) {
+        var key = el.getAttribute("data-save");
+        var isShared = el.hasAttribute("data-shared");
+        var sk = isShared ? key : (p + "_" + key);
+        var val = wd[sk];
+        if (val !== undefined) {
+            if (el.type === "checkbox") el.checked = val;
+            else el.value = val;
+        } else {
+            if (el.type === "checkbox") el.checked = false;
+            else el.value = "";
+        }
+    });
+
+    // Load card selection
+    var currentLevel = parseInt(wd[p + "_actuel"]) || 0;
+    if (currentLevel > 0) updateCardHighlights(currentLevel);
+    else {
+        LEVELS.forEach(function(lv) {
+            document.getElementById("scaleCard" + lv.id).classList.remove("selected","filled","dimmed");
+        });
+    }
+    updateThermometer();
+
+    // Reset suggestion chips
+    document.querySelectorAll(".suggestion-chip").forEach(function(chip) { chip.classList.remove("added"); });
+}
+
+function showSaveNotice() {
+    var status = document.getElementById("saveStatus");
+    status.textContent = "\u2713 Sauvegard\u00e9 !";
+    status.classList.add("show");
+    setTimeout(function(){ status.classList.remove("show"); }, 2000);
+}
+
+/* ============================== PROGRESS ============================== */
+function updateProgress() {
+    var store = getStore();
+    var p = store.meta.partner;
+    var wd = getWeekData(store, store.meta.currentWeek);
+    var filled = 0;
+    var total = 5;
+    for (var i = 1; i <= 5; i++) {
+        if (wd[p + "_action_" + i] && wd[p + "_action_" + i].trim()) filled++;
+    }
+    var pct = Math.round((filled / total) * 100);
+    document.getElementById("progressPct").textContent = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+}
+
+/* ============================== WEEK NAV ============================== */
+function switchWeek(n) {
+    saveAllData();
+    var store = getStore();
+    store.meta.currentWeek = n;
+    saveStore(store);
+    renderWeekNav();
+    loadFormData();
+    updateProgress();
+    renderEvolutionChart();
+}
+
+function addWeek() {
+    saveAllData();
+    var store = getStore();
+    var maxW = 0;
+    Object.keys(store.weeks).forEach(function(k) {
+        var n = parseInt(k.replace("w",""));
+        if (n > maxW) maxW = n;
+    });
+    var newW = Math.max(maxW, store.meta.currentWeek) + 1;
+    store.meta.currentWeek = newW;
+    store.weeks[getWeekKey(newW)] = {};
+    saveStore(store);
+    renderWeekNav();
+    loadFormData();
+    updateProgress();
+    renderEvolutionChart();
+    var status = document.getElementById("saveStatus");
+    status.textContent = "\u2728 Semaine " + newW + " cr\u00e9\u00e9e !";
+    status.classList.add("show");
+    setTimeout(function(){ status.classList.remove("show"); }, 2500);
+}
+
+function updateWeekBadges() {
+    var store = getStore();
+    var btns = document.querySelectorAll(".week-nav-btn:not(:last-child)");
+    btns.forEach(function(btn, idx) {
+        var wn = idx + 1;
+        var wd = store.weeks[getWeekKey(wn)];
+        var existing = btn.querySelector(".badge");
+        if (wd && (wd["A_actuel"] || wd["B_actuel"])) {
+            if (!existing) {
+                var b = document.createElement("span");
+                b.className = "badge"; b.textContent = "\u2713";
+                btn.appendChild(b);
+                btn.style.position = "relative";
+            }
+        } else if (existing) existing.remove();
+    });
+}
+
+/* ============================== EVOLUTION CHART ============================== */
+function renderEvolutionChart() {
+    var store = getStore();
+    var ctx = document.getElementById("evolutionChart").getContext("2d");
+    if (evoChart) evoChart.destroy();
+
+    var labels = [], dataA = [], dataB = [];
+    var weekKeys = Object.keys(store.weeks).sort(function(a,b) {
+        return parseInt(a.replace("w","")) - parseInt(b.replace("w",""));
+    });
+    weekKeys.forEach(function(k) {
+        var n = parseInt(k.replace("w",""));
+        labels.push("Sem. " + n);
+        var wd = store.weeks[k];
+        dataA.push(parseInt(wd["A_actuel"]) || null);
+        dataB.push(parseInt(wd["B_actuel"]) || null);
+    });
+
+    if (labels.length === 0) { labels = ["Sem. 1"]; dataA = [null]; dataB = [null]; }
+
+    evoChart = new Chart(ctx, {
+        type:"line",
+        data:{
+            labels:labels,
+            datasets:[
+                {label:"\u2764\uFE0F Partenaire A",data:dataA,borderColor:"#E91E63",backgroundColor:"rgba(233,30,99,0.1)",borderWidth:3,fill:false,tension:0.3,pointRadius:6,spanGaps:true,pointBackgroundColor:"#E91E63",pointBorderColor:"#fff",pointBorderWidth:2},
+                {label:"\uD83D\uDC99 Partenaire B",data:dataB,borderColor:"#2196F3",backgroundColor:"rgba(33,150,243,0.1)",borderWidth:3,fill:false,tension:0.3,pointRadius:6,spanGaps:true,pointBackgroundColor:"#2196F3",pointBorderColor:"#fff",pointBorderWidth:2}
+            ]
+        },
+        options:{
+            responsive:true,
+            scales:{y:{min:0,max:5,ticks:{stepSize:1,callback:function(v){var n=["","Regard","Parole","Toucher","Sensuel","Sexualit\u00e9"];return n[v]||"";}}}},
+            plugins:{title:{display:true,text:"\u00C9volution de votre niveau d\u2019intimit\u00e9",font:{size:15,family:"Playfair Display"}}}
+        }
+    });
+}
+
+/* ============================== PARTNER TOGGLE ============================== */
+function switchPartner(p) {
+    saveAllData();
+    var store = getStore();
+    store.meta.partner = p;
+    saveStore(store);
+    document.getElementById("partnerABtn").classList.toggle("active", p === "A");
+    document.getElementById("partnerBBtn").classList.toggle("active", p === "B");
+    loadFormData();
+    updateProgress();
+}
+
+/* ============================== DARK MODE ============================== */
+function toggleDarkMode() {
+    var store = getStore();
+    store.meta.darkMode = !store.meta.darkMode;
+    saveStore(store);
+    applyDarkMode(store.meta.darkMode);
+}
+function applyDarkMode(on) {
+    document.body.classList.toggle("dark-mode", on);
+    document.getElementById("darkModeBtn").textContent = on ? "\u2600\uFE0F" : "\uD83C\uDF19";
+}
+
+/* ============================== PDF EXPORT ============================== */
+function exportPDF() {
+    var jsPDF = window.jspdf.jsPDF;
+    var doc = new jsPDF();
+    var store = getStore();
+    var wn = store.meta.currentWeek;
+    var wd = getWeekData(store, wn);
+    var y = 20, margin = 20, pageW = 170;
+
+    doc.setFont("helvetica","bold"); doc.setFontSize(18);
+    doc.setTextColor(212,175,55);
+    doc.text("Echelle d'intimite - Semaine " + wn, margin, y); y += 14;
+
+    var labelNames = ["","Regard","Parole","Toucher doux","Sensuel","Sexualite"];
+
+    ["A","B"].forEach(function(p) {
+        doc.setFontSize(13); doc.setFont("helvetica","bold");
+        doc.setTextColor(p==="A"?233:33, p==="A"?30:150, p==="A"?99:243);
+        doc.text("Partenaire " + p, margin, y); y += 7;
+        doc.setTextColor(0,0,0); doc.setFontSize(10); doc.setFont("helvetica","normal");
+        var lvl = parseInt(wd[p+"_actuel"]) || 0;
+        doc.text("Niveau actuel : " + (lvl > 0 ? lvl + " - " + labelNames[lvl] : "Non defini"), margin, y); y += 6;
+        var nourrir = [];
+        for (var i=1;i<=5;i++) { if (wd[p+"_nourrir_"+i]) nourrir.push(i+"-"+labelNames[i]); }
+        if (nourrir.length) { doc.text("A nourrir : " + nourrir.join(", "), margin, y); y += 6; }
+        for (var j=1;j<=5;j++) {
+            var act = wd[p+"_action_"+j];
+            if (act && act.trim()) {
+                if (y > 270) { doc.addPage(); y = 20; }
+                doc.setFont("helvetica","bold");
+                doc.text("Niveau " + j + " - " + labelNames[j] + " :", margin, y); y += 5;
+                doc.setFont("helvetica","normal");
+                var lines = doc.splitTextToSize(act, pageW);
+                doc.text(lines, margin, y); y += lines.length*4+3;
+            }
+        }
+        y += 5;
+    });
+
+    // Ritual
+    if (wd["ritual"] && wd["ritual"].trim()) {
+        if (y > 260) { doc.addPage(); y = 20; }
+        doc.setFont("helvetica","bold"); doc.setFontSize(12);
+        doc.setTextColor(212,175,55);
+        doc.text("Rituel de la semaine", margin, y); y += 7;
+        doc.setTextColor(0,0,0); doc.setFontSize(10); doc.setFont("helvetica","normal");
+        var rl = doc.splitTextToSize(wd["ritual"], pageW);
+        doc.text(rl, margin, y); y += rl.length*4+4;
+    }
+
+    // Footer
+    var pc = doc.internal.getNumberOfPages();
+    for (var pg=1;pg<=pc;pg++) { doc.setPage(pg); doc.setFontSize(8); doc.setTextColor(150,150,150); doc.text("Lidy Williams Coaching - www.lidywilliams-coaching.com",margin,290); }
+
+    doc.save("echelle-intimite-semaine-" + wn + ".pdf");
+}
+
+/* ============================== RESET ============================== */
+function showResetModal() { document.getElementById("resetModal").classList.add("show"); }
+function closeResetModal() { document.getElementById("resetModal").classList.remove("show"); }
+function confirmReset() {
+    var store = getStore();
+    store.weeks[getWeekKey(store.meta.currentWeek)] = {};
+    saveStore(store);
+    closeResetModal();
+    loadFormData();
+    updateProgress();
+    updateWeekBadges();
+    var status = document.getElementById("saveStatus");
+    status.textContent = "Donn\u00e9es r\u00e9initialis\u00e9es !";
+    status.classList.add("show");
+    setTimeout(function(){ status.classList.remove("show"); status.textContent = "\u2713 Sauvegard\u00e9 !"; }, 2500);
+}
+
+/* ============================== AUTO-SAVE ============================== */
+var saveTimeout;
+document.addEventListener("input", function(e) {
+    if (e.target.hasAttribute("data-save")) {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(function(){ saveAllData(); }, 1000);
+    }
+});
+document.addEventListener("change", function(e) {
+    if (e.target.hasAttribute("data-save")) { saveAllData(); }
+});
+
+/* ============================== INIT ============================== */
+document.addEventListener("DOMContentLoaded", function() {
+    migrateV1();
+    var store = getStore();
+    if (!store.weeks[getWeekKey(store.meta.currentWeek)]) {
+        store.weeks[getWeekKey(store.meta.currentWeek)] = {};
+        saveStore(store);
+    }
+    applyDarkMode(store.meta.darkMode);
+    document.getElementById("partnerABtn").classList.toggle("active", store.meta.partner === "A");
+    document.getElementById("partnerBBtn").classList.toggle("active", store.meta.partner === "B");
+
+    renderScaleCards();
+    renderNourrirChecks();
+    renderActionsContainer();
+    renderWeekNav();
+    loadFormData();
+    updateProgress();
+    updateWeekBadges();
+    renderEvolutionChart();
+});
+</script>
+</body>
+</html>
